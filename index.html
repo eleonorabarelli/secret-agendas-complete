@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Belle tra i Lupi - Party Game</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- HOME SCREEN -->
+    <section id="home-screen" class="screen">
+      <div class="home-content">
+        <h1 class="game-title">Belle tra i Lupi 🐺</h1>
+        <p class="subtitle">Un party game sociale, sexy e pieno di segreti</p>
+        <div class="home-desc">
+          <p>6 giocatori • 1 Lupo • 5 Animali</p>
+          <p>Secret Agendas • Discussioni • Votazioni</p>
+        </div>
+        <button class="btn btn-primary" onclick="game.startSetup()">Nuova Partita</button>
+      </div>
+    </section>
+
+    <!-- SETUP SCREEN -->
+    <section id="setup-screen" class="screen hidden">
+      <h2>Setup Gioco</h2>
+      
+      <div class="setup-section">
+        <h3>Inserisci i nomi dei 6 giocatori</h3>
+        <form id="setup-form">
+          <div class="players-grid">
+            <input type="text" class="player-input" placeholder="Giocatore 1" />
+            <input type="text" class="player-input" placeholder="Giocatore 2" />
+            <input type="text" class="player-input" placeholder="Giocatore 3" />
+            <input type="text" class="player-input" placeholder="Giocatore 4" />
+            <input type="text" class="player-input" placeholder="Giocatore 5" />
+            <input type="text" class="player-input" placeholder="Giocatore 6" />
+          </div>
+        </form>
+      </div>
+
+      <div class="setup-section">
+        <h3>Seleziona i livelli di carte</h3>
+        <div class="levels-grid">
+          <label class="checkbox-label">
+            <input type="checkbox" id="level-mild" checked /> 
+            <span class="level-badge mild">🟢 MILD</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="level-medium" checked /> 
+            <span class="level-badge medium">🟡 MEDIUM</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="level-spicy" checked /> 
+            <span class="level-badge spicy">🔴 SOFT SPICY</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button class="btn btn-secondary" onclick="game.backHome()">Indietro</button>
+        <button class="btn btn-primary" onclick="game.confirmSetup()">Inizia Gioco</button>
+      </div>
+    </section>
+
+    <!-- ROLE REVEAL SCREEN (Pass & Play) -->
+    <section id="role-reveal-screen" class="screen hidden">
+      <div id="lock-state" class="lock-state">
+        <p class="pass-phone">Passa il telefono a</p>
+        <h2 id="reveal-player-name" class="player-name-large"></h2>
+        <p class="ready-text">Quando sei pronto/a, premi il pulsante</p>
+        <button class="btn btn-primary btn-large" onclick="game.revealRole()">TOCCA PER RIVELARE 👁️</button>
+      </div>
+
+      <div id="revealed-state" class="revealed-state hidden">
+        <h2 id="reveal-display-name" class="player-name-large"></h2>
+        <div class="role-display">
+          <div id="role-box" class="role-box"></div>
+        </div>
+        <p class="agendas-label">Le tue Secret Agendas:</p>
+        <div id="reveal-agendas" class="agendas-reveal">
+          <!-- Agendas will be inserted here with tap-to-reveal -->
+        </div>
+        <button class="btn btn-primary" onclick="game.nextPlayerReveal()">Ho capito, Prossimo Giocatore →</button>
+      </div>
+    </section>
+
+    <!-- PARTY TIME SCREEN -->
+    <section id="party-time-screen" class="screen hidden">
+      <div class="timer-display">
+        <h2>PARTY TIME</h2>
+        <div class="timer-box">
+          <div id="timer-value" class="timer-value">15:00</div>
+        </div>
+        <div class="button-row">
+          <button class="btn btn-secondary" id="pause-btn" onclick="game.toggleTimer()">⏸️ Pausa</button>
+          <button class="btn btn-secondary" onclick="game.adjustTimer(-60)">-1 min</button>
+          <button class="btn btn-secondary" onclick="game.adjustTimer(60)">+1 min</button>
+        </div>
+      </div>
+      <p class="party-desc">I giocatori completeranno le loro Secret Agendas durante questo tempo!</p>
+      <button class="btn btn-primary btn-large" onclick="game.endPartyTime()">⏹️ Fine Party Time</button>
+    </section>
+
+    <!-- DISCUSSION SCREEN -->
+    <section id="discussion-screen" class="screen hidden">
+      <h2>Discussione</h2>
+      <p class="desc">Chi sospettate sia il Lupo? Discutete!</p>
+      
+      <div class="players-list">
+        <h3>Giocatori in Gioco</h3>
+        <div id="discussion-players" class="player-badges">
+          <!-- Players will be listed here -->
+        </div>
+      </div>
+
+      <div class="timer-section">
+        <p>Tempo discussione (opzionale)</p>
+        <div class="button-row">
+          <button class="btn btn-secondary" id="disc-pause-btn" onclick="game.toggleDiscussionTimer()">⏸️</button>
+          <button class="btn btn-secondary" onclick="game.adjustDiscussionTimer(-30)">-30s</button>
+          <button class="btn btn-secondary" onclick="game.adjustDiscussionTimer(30)">+30s</button>
+        </div>
+        <div id="discussion-timer" class="discussion-timer">3:00</div>
+      </div>
+
+      <button class="btn btn-primary btn-large" onclick="game.startVoting()">Procedi alla Votazione →</button>
+    </section>
+
+    <!-- VOTING SCREEN (Pass & Play) -->
+    <section id="voting-screen" class="screen hidden">
+      <div id="voting-lock" class="lock-state">
+        <p class="pass-phone">Passa il telefono a</p>
+        <h2 id="voting-player-name" class="player-name-large"></h2>
+        <p class="vote-text">Vota chi eliminare (in segreto)</p>
+        <button class="btn btn-primary" onclick="game.revealVotingScreen()">RIVELA VOTI →</button>
+      </div>
+
+      <div id="voting-reveal" class="revealed-state hidden">
+        <h2 id="voting-display-name" class="player-name-large"></h2>
+        
+        <!-- Normal voting section -->
+        <div id="voting-normal" class="hidden">
+          <p class="vote-text">Scegli chi eliminare:</p>
+          <div id="voting-options" class="voting-options">
+            <!-- Voting buttons will be added here -->
+          </div>
+          <button class="btn btn-secondary" onclick="game.nextVoter()">Prossimo Giocatore →</button>
+        </div>
+
+        <!-- Wolf cannot vote section -->
+        <div id="voting-wolf" class="hidden">
+          <p class="vote-text wolf-message">🐺 Sei un lupo: non puoi votare niente 🐺</p>
+          <button class="btn btn-primary" onclick="game.nextVoter()">Prossimo Giocatore →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VOTE RESULTS SCREEN -->
+    <section id="vote-results-screen" class="screen hidden">
+      <h2>Risultati Votazione</h2>
+      <div id="vote-results" class="vote-results">
+        <!-- Results will be displayed here -->
+      </div>
+      <button class="btn btn-primary" onclick="game.proceedToElimination()">Continua →</button>
+    </section>
+
+    <!-- ELIMINATION SCREEN -->
+    <section id="elimination-screen" class="screen hidden">
+      <div class="elimination-reveal">
+        <p class="elim-text">È stato eliminato/a:</p>
+        <h2 id="eliminated-name" class="player-name-large"></h2>
+        <div class="role-display">
+          <div id="eliminated-role" class="role-box"></div>
+        </div>
+        <p class="elim-note">Il ruolo è rivelato, ma non le Secret Agendas</p>
+        <button class="btn btn-primary btn-large" onclick="game.afterElimination()">Continua →</button>
+      </div>
+    </section>
+
+    <!-- WOLF POWER SCREEN (Pass & Play) -->
+    <section id="wolf-power-screen" class="screen hidden">
+      <div id="wolf-question-screen" class="lock-state">
+        <p class="pass-phone">Passa il telefono a</p>
+        <h2 id="wolf-question-player" class="player-name-large"></h2>
+        <p class="wolf-question">Il lupo non è morto. Ora il lupo deve eliminare un animale.</p>
+        <p class="wolf-question-bold">Sei il lupo?</p>
+        <div class="button-row">
+          <button class="btn btn-primary" onclick="game.wolfQuestionYes()">SÌ, sono il lupo</button>
+          <button class="btn btn-secondary" onclick="game.wolfQuestionNo()">NO, non sono il lupo</button>
+        </div>
+      </div>
+
+      <div id="wolf-reveal" class="revealed-state hidden">
+        <h2 class="player-name-large">🐺 Il Lupo Sceglie 🐺</h2>
+        <p class="vote-text">Chi vuoi eliminare? (oppure non eliminare nessuno)</p>
+        <div id="wolf-options" class="voting-options">
+          <!-- Wolf target options here -->
+        </div>
+        <div class="button-row">
+          <button class="btn btn-primary" onclick="game.confirmWolfChoice()">Confermo eliminazione →</button>
+          <button class="btn btn-secondary" onclick="game.skipWolfElimination()">Non eliminare nessuno →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AGENDA CHECK SCREEN (Pass & Play) -->
+    <section id="agenda-check-screen" class="screen hidden">
+      <div id="agenda-lock" class="lock-state">
+        <p class="pass-phone">Passa il telefono a</p>
+        <h2 id="agenda-player-name" class="player-name-large"></h2>
+        <p class="vote-text">Controlla le tue Agendas</p>
+        <button class="btn btn-primary" onclick="game.revealAgendaCheck()">RIVELA →</button>
+      </div>
+
+      <div id="agenda-reveal" class="revealed-state hidden">
+        <h2 id="agenda-display-name" class="player-name-large"></h2>
+        <p class="vote-text">Quali agendas hai completato?</p>
+        <div id="agenda-checkboxes" class="agenda-checkboxes">
+          <!-- Checkboxes for agendas -->
+        </div>
+        <button class="btn btn-primary" onclick="game.nextAgendaCheck()">Prossimo Giocatore →</button>
+      </div>
+    </section>
+
+    <!-- GAME END SCREEN -->
+    <section id="game-end-screen" class="screen hidden">
+      <div class="end-screen">
+        <h2 id="end-title" class="end-title"></h2>
+        <div id="end-summary" class="end-summary">
+          <!-- Summary will be added here -->
+        </div>
+        <button class="btn btn-primary" onclick="game.backHome()">Gioca di Nuovo 🎉</button>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
